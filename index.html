@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nexus — Contacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+
+  <!-- ===================== STATUS / TOP CHROME ===================== -->
+  <div class="device-notch" aria-hidden="true"></div>
+
+  <!-- ===================== TOAST ===================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ===================== SCREEN: HOME ===================== -->
+  <section class="screen active" id="screen-home" data-screen="home">
+    <header class="topbar topbar--home">
+      <div class="topbar-row">
+        <div>
+          <p class="eyebrow">Good afternoon</p>
+          <h1 class="display-name">Hi, Samuel <span class="wave">👋</span></h1>
+        </div>
+        <button class="icon-btn avatar-btn" data-nav="settings" aria-label="Open settings">
+          <span class="avatar avatar--sm" style="--av-c1:#FF5A36;--av-c2:#FF8A65;">AO</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="screen-body">
+      <div class="stat-row">
+        <div class="stat-card stat-card--accent">
+          <span class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="stat-value" id="statTotal">128</span>
+          <span class="stat-label">Total contacts</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon stat-icon--star">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.95 6.46 7.05.78-5.3 4.86 1.5 6.9L12 17.9l-6.2 3.6 1.5-6.9-5.3-4.86 7.05-.78L12 2.5z"/></svg>
+          </span>
+          <span class="stat-value" id="statFav">14</span>
+          <span class="stat-label">Favorites</span>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="quick-action" data-nav="add">
+          <span class="quick-action-icon quick-action-icon--coral">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <span>Add contact</span>
+        </button>
+        <button class="quick-action" data-action="import">
+          <span class="quick-action-icon quick-action-icon--forest">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>Import</span>
+        </button>
+        <button class="quick-action" data-nav="contacts" data-action="focus-search">
+          <span class="quick-action-icon quick-action-icon="" >
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span>Search</span>
+        </button>
+      </div>
+
+      <div class="section-head">
+        <h2>Recently added</h2>
+        <button class="link-btn" data-nav="contacts">See all</button>
+      </div>
+      <div class="contact-list contact-list--scroll" id="recentList"></div>
+
+      <div class="section-head" style="margin-top: 28px;">
+        <h2>Your favorites</h2>
+        <button class="link-btn" data-nav="favorites">See all</button>
+      </div>
+      <div class="chip-row" id="favChipRow"></div>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN: CONTACTS ===================== -->
+  <section class="screen" id="screen-contacts" data-screen="contacts">
+    <header class="topbar">
+      <h1 class="screen-title">Contacts</h1>
+      <div class="search-bar">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="text" id="searchInput" placeholder="Search name, number, or email" autocomplete="off">
+        <button class="filter-btn" id="filterBtn" aria-label="Filter and sort">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="sort-pills" id="sortPills">
+        <button class="pill active" data-sort="first">First name</button>
+        <button class="pill" data-sort="last">Last name</button>
+        <button class="pill" data-sort="recent">Recently added</button>
+      </div>
+    </header>
+    <div class="screen-body screen-body--list">
+      <div id="alphaList"></div>
+      <p class="empty-state" id="emptyState" hidden>
+        <span class="empty-illustration">🔎</span>
+        No matches. Try a different name or number.
+      </p>
+    </div>
+    <button class="fab" data-nav="add" aria-label="Add contact">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </section>
+
+  <!-- ===================== SCREEN: FAVORITES ===================== -->
+  <section class="screen" id="screen-favorites" data-screen="favorites">
+    <header class="topbar">
+      <h1 class="screen-title">Favorites</h1>
+      <p class="screen-subtitle">People you reach first</p>
+    </header>
+    <div class="screen-body">
+      <div class="fav-grid" id="favGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN: ADD / EDIT CONTACT ===================== -->
+  <section class="screen" id="screen-add" data-screen="add">
+    <header class="topbar topbar--form">
+      <button class="icon-btn" data-nav-back aria-label="Cancel">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <h1 class="screen-title" id="formTitle">New contact</h1>
+      <button class="text-btn text-btn--save" id="saveContactBtn">Save</button>
+    </header>
+    <div class="screen-body">
+      <form id="contactForm" novalidate>
+        <div class="avatar-upload">
+          <div class="avatar-upload-circle" id="avatarPreview">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20 21a8 8 0 1 0-16 0M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <button type="button" class="link-btn" id="uploadPhotoBtn">Add photo</button>
+        </div>
+
+        <p class="form-section-label">Personal information</p>
+        <div class="field-group">
+          <div class="field" data-field="firstName">
+            <input type="text" id="firstName" placeholder=" " required>
+            <label for="firstName">First name <span class="req">*</span></label>
+            <span class="field-msg"></span>
+          </div>
+          <div class="field" data-field="middleName">
+            <input type="text" id="middleName" placeholder=" ">
+            <label for="middleName">Middle name</label>
+          </div>
+          <div class="field" data-field="lastName">
+            <input type="text" id="lastName" placeholder=" " required>
+            <label for="lastName">Last name <span class="req">*</span></label>
+            <span class="field-msg"></span>
+          </div>
+          <div class="field field--select" data-field="gender">
+            <select id="gender">
+              <option value="" selected disabled hidden></option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="nonbinary">Non-binary</option>
+              <option value="unspecified">Prefer not to say</option>
+            </select>
+            <label for="gender">Gender</label>
+            <svg class="select-chevron" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+
+        <p class="form-section-label">Contact information</p>
+        <div class="field-group">
+          <div class="field" data-field="phone">
+            <input type="tel" id="phone" placeholder=" " required>
+            <label for="phone">Phone number <span class="req">*</span></label>
+            <span class="field-msg"></span>
+          </div>
+          <div class="field" data-field="altPhone">
+            <input type="tel" id="altPhone" placeholder=" ">
+            <label for="altPhone">Alternative phone</label>
+          </div>
+          <div class="field" data-field="email">
+            <input type="email" id="email" placeholder=" ">
+            <label for="email">Email address</label>
+            <span class="field-msg"></span>
+          </div>
+        </div>
+
+        <p class="form-section-label">Address information</p>
+        <div class="field-group">
+          <div class="field" data-field="address">
+            <input type="text" id="address" placeholder=" ">
+            <label for="address">Home address</label>
+          </div>
+          <div class="field-row">
+            <div class="field" data-field="city">
+              <input type="text" id="city" placeholder=" ">
+              <label for="city">City</label>
+            </div>
+            <div class="field" data-field="state">
+              <input type="text" id="state" placeholder=" ">
+              <label for="state">State</label>
+            </div>
+          </div>
+          <div class="field" data-field="country">
+            <input type="text" id="country" placeholder=" ">
+            <label for="country">Country</label>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-row-text">
+            <span class="toggle-title">Mark as favorite</span>
+            <span class="toggle-sub">Show this contact in your Favorites tab</span>
+          </div>
+          <button type="button" class="switch" id="favSwitch" role="switch" aria-checked="false">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn--ghost" data-nav-back>Cancel</button>
+          <button type="submit" class="btn btn--primary">Save contact</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN: CONTACT DETAILS ===================== -->
+  <section class="screen" id="screen-details" data-screen="details">
+    <header class="topbar topbar--form topbar--transparent">
+      <button class="icon-btn icon-btn--glass" data-nav-back aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn icon-btn--glass" id="detailsEditBtn" aria-label="Edit contact">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+    <div class="screen-body screen-body--details" id="detailsBody"></div>
+  </section>
+
+  <!-- ===================== SCREEN: SETTINGS ===================== -->
+  <section class="screen" id="screen-settings" data-screen="settings">
+    <header class="topbar">
+      <h1 class="screen-title">Profile &amp; settings</h1>
+    </header>
+    <div class="screen-body">
+      <div class="profile-card">
+        <span class="avatar avatar--lg" style="--av-c1:#FF5A36;--av-c2:#FF8A65;">SO</span>
+        <div>
+          <p class="profile-name">Samuel Okafor</p>
+          <p class="profile-sub">samuel.okafor@mail.com</p>
+        </div>
+        <button class="link-btn">Edit</button>
+      </div>
+
+      <p class="form-section-label">Appearance</p>
+      <div class="settings-list">
+        <div class="settings-row">
+          <div class="settings-row-icon settings-row-icon--coral">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.4 6.4-.7-.7M6.3 6.3l-.7-.7m12.8 0-.7.7M6.3 17.7l-.7.7M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <span class="settings-row-label">Dark mode</span>
+          <button type="button" class="switch" id="darkModeSwitch" role="switch" aria-checked="false">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+      </div>
+
+      <p class="form-section-label">Data</p>
+      <div class="settings-list">
+        <button class="settings-row settings-row--btn">
+          <div class="settings-row-icon settings-row-icon--forest">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="settings-row-label">Import contacts</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="settings-row settings-row--btn">
+          <div class="settings-row-icon settings-row-icon--ochre">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 21V9m0 0 4 4m-4-4-4 4M5 3h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="settings-row-label">Export contacts</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="settings-row settings-row--btn">
+          <div class="settings-row-icon settings-row-icon--teal">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M7 9l5-5 5 5M12 4v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="settings-row-label">Backup now</span>
+          <span class="settings-row-meta">2h ago</span>
+        </button>
+      </div>
+
+      <p class="form-section-label">Account</p>
+      <div class="settings-list">
+        <button class="settings-row settings-row--btn">
+          <div class="settings-row-icon settings-row-icon--muted">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1.2-3.4 4-5 7-5s5.8 1.6 7 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <span class="settings-row-label">Account preferences</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="settings-row settings-row--btn settings-row--danger">
+          <div class="settings-row-icon settings-row-icon--danger">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M9 21V11M15 21V11M3 7h18M5 7l1 14h12l1-14M9 7V4h6v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="settings-row-label">Clear all contacts</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONFIRM DIALOG ===================== -->
+  <div class="modal-overlay" id="confirmOverlay" hidden>
+    <div class="modal-sheet" role="alertdialog" aria-modal="true">
+      <div class="modal-icon modal-icon--danger">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6h16Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3 id="confirmTitle">Delete this contact?</h3>
+      <p id="confirmBody">This can't be undone. Their details will be permanently removed.</p>
+      <div class="modal-actions">
+        <button class="btn btn--ghost" id="confirmCancel">Cancel</button>
+        <button class="btn btn--danger" id="confirmOk">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== BOTTOM NAV ===================== -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-tab active" data-nav="home" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 11.5 12 4l9 7.5M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-tab" data-nav="contacts" aria-label="Contacts">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Contacts</span>
+    </button>
+    <button class="nav-tab nav-tab--fab" data-nav="add" aria-label="Add contact">
+      <span class="nav-fab">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+      </span>
+    </button>
+    <button class="nav-tab" data-nav="favorites" aria-label="Favorites">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l2.95 6.46 7.05.78-5.3 4.86 1.5 6.9L12 17.9l-6.2 3.6 1.5-6.9-5.3-4.86 7.05-.78L12 2.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Favorites</span>
+    </button>
+    <button class="nav-tab" data-nav="settings" aria-label="Profile and settings">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c1.2-3.4 4-5 7-5s5.8 1.6 7 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
